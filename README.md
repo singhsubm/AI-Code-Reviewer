@@ -1,150 +1,51 @@
-# 💡 AI Code Reviewer
+# AI Code Reviewer
 
-🔗 **Live Site**: [Click here to view live demo](https://ai-code-reviewer-wheat-nine.vercel.app)
+An AI-assisted code review prototype built with React, Vite, Node.js, Express, and Google's Gen AI SDK.
+
+**Live demo:** https://ai-code-reviewer-wheat-nine.vercel.app
+
 <p align="center">
-  <img src="https://i.postimg.cc/DZjr3jc7/app-preview.png" alt="App Screenshot" width="700"/>
+  <img src="https://i.postimg.cc/DZjr3jc7/app-preview.png" alt="AI Code Reviewer preview" width="700" />
 </p>
 
----
+## What it does
 
-Your personalized AI-powered code review tool — Write code, click generate, and get instant suggestions, improvements, and bug detection powered by AI!
+Submit source code through the web interface and request a structured review. The backend asks Gemini to focus on concrete correctness, security, reliability, performance, and maintainability findings.
 
----
+The model output is advisory. It is not a substitute for running tests, static analysis, dependency checks, or a human review.
 
-## 📸 Screenshot
+## Stack
 
-![Screenshot of Code Review App](https://i.postimg.cc/BZHt27dk/app-preview-2.png)
+- Frontend: React, Vite, Tailwind CSS, Prism.js, React Markdown
+- Backend: Node.js, Express, `@google/genai`
+- Model: `gemini-2.5-flash` by default; override with `GEMINI_MODEL`
 
----
+## Run locally
 
-## 📁 Project Structure
-
-```
-Code_Review/
-    ├── Backend/
-    │   ├──src
-    │   │    ├── controllers/
-    │   │    │ └── ai.controller.js 
-    │   │    ├── routes/
-    │   │    │ └── ai.routes.js 
-    │   │    ├── services/
-    │   │      └── ai.service.js 
-    │   ├── app.js 
-    │   ├── server.js 
-    │   ├── .gitignore
-    │   └── package.json
-    ├── Frontend/
-    │   ├── src/
-    │   │   ├── components/
-    │   │   │   ├── Top.jsx
-    │   │   │   └── bottom/
-    │   │   │       ├── Left.jsx
-    │   │   │       └── Right.jsx
-    │   │   ├── App.jsx
-    │   │   └── main.jsx
-    │   ├── public/
-    │   ├── .env
-    │   ├── vite.config.js
-    │   └── package.json
-    └── README.md
-```
-
----
-
-## 🚀 Features
-
-- ✅ Real-time AI code reviews using Google Gemini
-- ✅ Syntax highlighting with `Prism.js` and `React-Markdown`
-- ✅ Mobile-responsive layout (flex + column stacking)
-- ✅ Beautiful UI with TailwindCSS and gradient effects
-- ✅ Works on phones, tablets, and desktops
-- ✅ Ready to deploy (Render + Vercel)
-
----
-
-## 🧠 Technologies Used
-
-### 🖥️ Frontend (React)
-- React + Vite
-- Tailwind CSS
-- Prism.js
-- React-Markdown + remark-gfm
-- rehype-highlight
-
-### 🔙 Backend (Node.js + Express)
-- Express.js
-- CORS
-- dotenv
-- Google Generative AI SDK
-
----
-
-## ⚙️ Setup Instructions
-
-### 🔧 Backend (Render)
-
-1. Create a Render account at [https://render.com](https://render.com)
-2. Create a **New Web Service**
-3. Link your **Backend repo**
-4. Add the following environment variables in Render:
-
-   ```
-   GOOGLE_GENAI_API_KEY = your_google_api_key
-   ```
-
-5. In your `package.json`, ensure this:
-
-   ```json
-   "scripts": {
-     "start": "node server.js"
-   }
-   ```
-
-6. Deploy and get your backend URL, e.g.  
-   ```
-   https://ai-code-reviewer.onrender.com
-   ```
-
----
-
-### 💻 Frontend (Vercel)
-
-1. Go to [https://vercel.com](https://vercel.com)
-2. Import your **Frontend repo**
-3. Set Environment Variable in Vercel:
-
-   ```
-   VITE_BACKEND_URL = https://your-backend-url.onrender.com
-   ```
-
-4. Make sure your `vite.config.js` has:
-
-   ```js
-   base: "./",
-   ```
-
-5. Deploy and you're live!
-    ```
-    https://ai-code-reviewer-wheat-nine.vercel.app
-    ```
-
----
-
-## 🧪 Local Development
-
-### 🔙 Backend
+### Backend
 
 ```bash
 cd Backend
 npm install
-npm run start
 ```
 
-> Runs on `http://localhost:3000`
+Create `Backend/.env`:
 
----
+```env
+GEMINI_API_KEY=your_google_genai_api_key
+GEMINI_MODEL=gemini-2.5-flash
+ALLOWED_ORIGINS=http://localhost:5173
+```
 
-### 🖥️ Frontend
+Start the API:
+
+```bash
+npm start
+```
+
+The API listens on port `3000`. `GET /` is a health endpoint.
+
+### Frontend
 
 ```bash
 cd Frontend
@@ -152,31 +53,44 @@ npm install
 npm run dev
 ```
 
-> Runs on `http://localhost:5173`
+## API
 
----
+`POST /ai/post-response`
 
-## 🔐 Environment Variables
-
-### Backend
-
-`.env`
-```env
-GOOGLE_GENAI_API_KEY=your_google_api_key
+```json
+{
+  "code": "function add(a, b) { return a + b; }"
+}
 ```
 
-### Frontend
+A successful response is JSON: `{ "review": "..." }`. Invalid input returns HTTP 400. The backend accepts only non-empty string code up to 50,000 characters, and JSON request bodies are limited to 100 KB.
 
-`.env`
-```env
-VITE_BACKEND_URL=https://your-backend-url.onrender.com
+## Configuration
+
+| Variable | Required | Description |
+|---|---:|---|
+| `GEMINI_API_KEY` | Yes | Google Gen AI API key; kept on the backend only |
+| `GEMINI_MODEL` | No | Model identifier; defaults to `gemini-2.5-flash` |
+| `ALLOWED_ORIGINS` | No | Comma-separated browser origins permitted by CORS; defaults to local Vite origin |
+
+For deployment, set `ALLOWED_ORIGINS` to the exact frontend origin(s), such as your Vercel domain. Do not use a wildcard origin for a production API.
+
+## Tests
+
+```bash
+cd Backend
+npm test
 ```
 
----
+The backend validation tests use Node's built-in test runner and do not call the model API.
 
-## 📌 Notes
+## Limitations and safe use
 
-- Make sure CORS is enabled on the backend for frontend access
-- Use `.env` files locally but configure env vars separately on Render/Vercel
+- Reviews depend on model output and may be incomplete or incorrect.
+- The API does not execute submitted code.
+- Do not submit secrets, credentials, private keys, or proprietary source code.
+- Production deployment should add rate limiting, monitoring, and abuse controls.
 
----
+## License
+
+MIT. See [LICENSE](LICENSE).
