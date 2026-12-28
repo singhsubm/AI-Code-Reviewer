@@ -1,12 +1,17 @@
 const main = require('../services/ai.service');
+const { validateCodePayload } = require('../utils/validateCodePayload');
 
-module.exports.getResponse = async (req, res) => {
-    const code = req.body.code ;
+module.exports.getResponse = async (req, res, next) => {
+  const validation = validateCodePayload(req.body);
 
-    if (!code) {
-        return res.status(400).json({ error: 'Prompt is required' });
-    }
+  if (!validation.valid) {
+    return res.status(400).json({ error: validation.error });
+  }
 
-    const response = await main(code);
-    res.send(response);
-}
+  try {
+    const response = await main(validation.code);
+    return res.status(200).json({ review: response });
+  } catch (error) {
+    return next(error);
+  }
+};
